@@ -13,8 +13,8 @@
  * then parallelize code
  */
 
-const BOID_COUNT = 200;
-const CLOSEST_NEIGHBORS = 15;
+const BOID_COUNT = 100;
+const CLOSEST_NEIGHBORS = 60;
 const BOIDS = [];
 
 // ---- claude chunk to help convert from p5 to html5 ---- //
@@ -36,6 +36,12 @@ window.addEventListener("mousemove", (e) => {
   mouseY = e.clientY;
 });
 // ---- end of claude chunk ---- //
+
+// ---- claude chunk for fps counter ---- //
+let frameCount = 0;
+let fps = 0;
+let lastFpsUpdate = performance.now();
+//  ---- //
 
 
 function setup() {
@@ -71,7 +77,23 @@ function draw() {
     BOIDS[i].draw();
   }
 
-  requestAnimationFrame(draw); // from claude
+  // ---- claude chunk for fps counter ---- //
+  frameCount++;
+  const now = performance.now();
+  if (now - lastFpsUpdate >= 1000) {
+    fps = frameCount;
+    frameCount = 0;
+    lastFpsUpdate = now;
+  }
+
+  ctx.fillStyle = "black";
+  ctx.font = "16px monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "top";
+  ctx.fillText(`${fps} fps`, width - 10, 10);
+  // ---- //
+
+  requestAnimationFrame(draw);
 }
 
 // ---- from claude ---- //

@@ -14,14 +14,14 @@ class Boid {
     this.actualVelocity = actualVelocity;
   }
   findDistanceVectorWithBoid(boid) {
-    return p5.Vector.sub(boid.position, this.position)
+    return Vector.sub(boid.position, this.position)
   }
   findDistanceWithBoid(boid) {
     const difference = this.findDistanceVectorWithBoid(boid)
     return difference.mag()
   }
   findDistanceVectorWithCursor(){
-    return p5.Vector.sub(createVector(mouseX, mouseY), this.position)
+    return Vector.sub(new Vector(mouseX, mouseY), this.position)
   }
   findKClosestNeighbors(k, boids) {
     if (k >= boids.length) {throw new Error("Number of closest neighbors desired is larger than possible neighbor amount.")}
@@ -45,12 +45,12 @@ class Boid {
     return neighborsSorted
   }
   findAverageLocalRotation(neighbors) {
-    const sumRotation = neighbors.reduce((acc, current) => p5.Vector.add(acc, current.rotation), createVector());
+    const sumRotation = neighbors.reduce((acc, current) => Vector.add(acc, current.rotation), new Vector());
     
     // find a lerp between that target and our rotation
     const targetRotation = sumRotation.normalize()
-    const gap = p5.Vector.sub(targetRotation, this.rotation)
-    const step = p5.Vector.mult(gap, ROT_SPEED)
+    const gap = Vector.sub(targetRotation, this.rotation)
+    const step = Vector.mult(gap, ROT_SPEED)
     this.rotation.add(step).normalize()
   }
   findAverageLocalSpeed(neighbors) {
@@ -61,10 +61,10 @@ class Boid {
   }
   findSteerTowardsFriends(neighbors){
     const positionTotal = neighbors.reduce(
-      (acc, current) => p5.Vector.add(acc, current.position), createVector())
-    const averagePosition = p5.Vector.div(positionTotal, neighbors.length)
-    const gap = p5.Vector.sub(averagePosition, this.position)
-    const step = p5.Vector.mult(gap, 0.005)
+      (acc, current) => Vector.add(acc, current.position), new Vector())
+    const averagePosition = Vector.div(positionTotal, neighbors.length)
+    const gap = Vector.sub(averagePosition, this.position)
+    const step = Vector.mult(gap, 0.005)
     this.rotation.add(step).normalize()
 
   }
@@ -72,20 +72,20 @@ class Boid {
     let steerAvg = 0;
     const cursorDistanceVector = this.findDistanceVectorWithCursor()
     if (cursorDistanceVector.mag() < 50) {
-      const inverseDistanceVector = p5.Vector.mult(cursorDistanceVector, -1).normalize();
+      const inverseDistanceVector = Vector.mult(cursorDistanceVector, -1).normalize();
        const distanceScalingFactor = (1/(cursorDistanceVector.mag() + 0.00001))**0.3 * 3
        const scaler = STEERING_SPEED_MODIFIER + distanceScalingFactor
-      const step = p5.Vector.mult(inverseDistanceVector, scaler)
+      const step = Vector.mult(inverseDistanceVector, scaler)
       this.rotation.add(step).normalize()
       this.velocity += 0.05
     }
    for (const boid of neighbors) {
      if (this.findDistanceWithBoid(boid) < NEARNESS_THRESHOLD) {
        const distanceVector = this.findDistanceVectorWithBoid(boid)
-       const inverseDistanceVector = p5.Vector.mult(distanceVector, -1).normalize();
+       const inverseDistanceVector = Vector.mult(distanceVector, -1).normalize();
        const distanceScalingFactor = (1/(distanceVector.mag() + 0.00001))**1.3 * 0.5
        const scaler = STEERING_SPEED_MODIFIER + distanceScalingFactor
-        const step = p5.Vector.mult(inverseDistanceVector, scaler)
+        const step = Vector.mult(inverseDistanceVector, scaler)
         this.rotation.add(step).normalize()
      }
    }
@@ -105,7 +105,7 @@ class Boid {
     this.velocity += stepFromSteering;
   }
   updatePosition() {
-    this.position.add(p5.Vector.mult(this.rotation, this.velocity))
+    this.position.add(Vector.mult(this.rotation, this.velocity))
     // wrap around if out of bounds
     if (this.position.x > width + 5){
       this.position.x = -4
@@ -119,7 +119,7 @@ class Boid {
     }
   }
   draw() {
-    const endDirection = p5.Vector.mult(this.rotation,this.length)
+    const endDirection = Vector.mult(this.rotation,this.length)
     drawArrow(this.position, endDirection, this.color);
   }
 }

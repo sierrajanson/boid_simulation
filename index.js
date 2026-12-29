@@ -9,15 +9,15 @@
  * 2. separation (don't hit friends) ✓ (kind of)
  * 3. cohesion (steer towards average position of friends) ✓
  * fireflies
- * move away from p5
  * then parallelize code
  */
 
-const BOID_COUNT = 100;
-const CLOSEST_NEIGHBORS = 60;
-const BOIDS = [];
+const BOID_COUNT = 100
+const CLOSEST_NEIGHBORS = 15
+const BOIDS = []
+const CHUNKS = {}
 
-// ---- claude chunk to help convert from p5 to html5 ---- //
+// ---- claude chunk to help convert page setup from p5 to html5 ---- //
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 let width = 0;
@@ -25,6 +25,7 @@ let height = 0;
 let mouseX = 0;
 let mouseY = 0;
 
+// if the screen resizes we need to recalculate chunk grid!!!
 function resizeCanvas() {
   width = canvas.width = window.innerWidth;
   height = canvas.height = window.innerHeight;
@@ -47,17 +48,33 @@ let lastFpsUpdate = performance.now();
 function setup() {
   resizeCanvas();
 
+  // setting up chunk manager
+  const [w, h, x_squares, y_squares] = makeChunkGrid()
+  for (let i = 0; i <= x_squares; i++) {
+    for (let j = 0; j <= y_squares; j++) {
+      CHUNKS[`${i}_${j}`] = []
+    }
+  }
+
   // create BOIDS
   for (let i = 0; i < BOID_COUNT; i++) {
-    const randomX = Math.random()*200 + 100;
-    const randomY = Math.random()*200 + 100;
+    // * 0.6 to center the starting position
+    const randomX = Math.random()*width*0.6 + width*0.5*0.6;
+    const randomY = Math.random()*height*0.6 + height*0.5*0.6;
+    
     const pos = new Vector(randomX, randomY);
     const rotation = new Vector(Math.random()*2 -1, Math.random()*2 -1).normalize();
     const velocity = Math.random()*5
     const actualVelocity = new Vector(Math.random()*10 - 5, Math.random()*10 - 5)
-    BOIDS.push(new Boid(i, pos, rotation, velocity, actualVelocity));
+
+    const boid = new Boid(i, pos, rotation, velocity, actualVelocity)
+    const chunk_id = findChunkId(randomX, randomY)
+
+    CHUNKS[chunk_id].push(boid)
+    BOIDS.push(boid);
   }
-  
+
+
 }
 
 function draw() {
@@ -65,11 +82,10 @@ function draw() {
   ctx.fillStyle = "rgb(220, 220, 220)";
   ctx.fillRect(0, 0, width, height);
   // ---- //
-  // const endDirection = Vector.mult(new Vector(1,2),12)
-  // drawArrow(new Vector(100,300), endDirection, 'blue');
 
   for (let i = 0; i < BOID_COUNT; i++) {
-    const closestNeighbors = BOIDS[i].findKClosestNeighbors(CLOSEST_NEIGHBORS,BOIDS)
+    const neighborCandidates = findCandidates(CLOSEST_NEIGHBORS, BOIDS)
+    const closestNeighbors = BOIDS[i].findKClosestNeighbors(CLOSEST_NEIGHBORS,neighborCandidates)
     BOIDS[i].findAverageLocalRotation(closestNeighbors)
     BOIDS[i].updateVelocity(closestNeighbors)
     BOIDS[i].findSteerTowardsFriends(closestNeighbors)

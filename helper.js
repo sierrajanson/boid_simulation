@@ -29,3 +29,25 @@ function drawArrow(base, vec, myColor) {
 
   ctx.restore();                       // pop()
 }
+
+const roundUpTo50 = (num) => Math.ceil(num / 50) * 50 // from gemini
+
+function makeChunkGrid(chunkWidth=50) {
+  const niceWidth = roundUpTo50(window.innerWidth)
+  const niceHeight = roundUpTo50(window.innerHeight)
+  const x_squares = Math.trunc(niceWidth/chunkWidth)
+  const y_squares = Math.trunc(niceHeight/chunkWidth)
+  return [niceWidth, niceHeight, x_squares, y_squares]
+
+}
+
+function findChunkId(xpos, ypos) {
+  const [niceWidth, niceHeight, x_squares, y_squares] = makeChunkGrid()
+  const chunk_x_id = Math.trunc(xpos/niceWidth * x_squares)
+  const chunk_y_id = Math.trunc(ypos/niceHeight * y_squares)
+  return `${chunk_x_id}_${chunk_y_id}`
+}
+
+function findCandidates(k, boids) {
+  return boids
+}

@@ -27,6 +27,7 @@ class Boid {
     if (k >= boids.length) {throw new Error("Number of closest neighbors desired is larger than possible neighbor amount.")}
     const distances = {};
     for (const boid of boids) { // O(n)
+        // implement chunking here
       if (this.id === boid.id) { continue }
         const distance = this.findDistanceWithBoid(boid)
         if (!(distance in distances)) {
@@ -35,7 +36,7 @@ class Boid {
           distances[distance].push(boid)
         }
     }
-    const keysSorted = Object.keys(distances).sort((a,b) => a-b); // O(n)
+    const keysSorted = Object.keys(distances).sort((a,b) => a-b); // O(nlogn)
     
     let neighborsSorted = []
     for (let i = 0; i < k; i++) { // O(n) --> O(k)

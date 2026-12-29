@@ -46,6 +46,9 @@ class Boid {
     return neighborsSorted
   }
   findAverageLocalRotation(neighbors) {
+    if (neighbors.length === 0 ) {
+      return 0
+    }
     const sumRotation = neighbors.reduce((acc, current) => Vector.add(acc, current.rotation), new Vector());
     
     // find a lerp between that target and our rotation
@@ -55,12 +58,18 @@ class Boid {
     this.rotation.add(step).normalize()
   }
   findAverageLocalSpeed(neighbors) {
+    if (neighbors.length === 0 ) {
+      return 0
+    }
     const speedTotal = neighbors.reduce(
       (acc, current) => acc + current.velocity, 0)
     const speedAvg = speedTotal/(neighbors.length)
     return speedAvg - this.velocity // target vector
   }
   findSteerTowardsFriends(neighbors){
+    if (neighbors.length === 0 ) {
+      return 0
+    }
     const positionTotal = neighbors.reduce(
       (acc, current) => Vector.add(acc, current.position), new Vector())
     const averagePosition = Vector.div(positionTotal, neighbors.length)
@@ -70,7 +79,6 @@ class Boid {
 
   }
   findAverageLocalSteer(neighbors) {
-    let steerAvg = 0;
     const cursorDistanceVector = this.findDistanceVectorWithCursor()
     if (cursorDistanceVector.mag() < 50) {
       const inverseDistanceVector = Vector.mult(cursorDistanceVector, -1).normalize();
@@ -79,6 +87,9 @@ class Boid {
       const step = Vector.mult(inverseDistanceVector, scaler)
       this.rotation.add(step).normalize()
       this.velocity += 0.05
+    }
+    if (neighbors.length === 0 ) {
+      return 0
     }
    for (const boid of neighbors) {
      if (this.findDistanceWithBoid(boid) < NEARNESS_THRESHOLD) {

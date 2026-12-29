@@ -12,7 +12,7 @@
  * then parallelize code
  */
 
-const BOID_COUNT = 100
+const BOID_COUNT = 3000
 const CLOSEST_NEIGHBORS = 15
 const BOIDS = []
 const CHUNKS = {}
@@ -76,7 +76,6 @@ function setup() {
 
 
 }
-
 function draw() {
   // ---- claude chunk to replace background(220) ---- //
   ctx.fillStyle = "rgb(220, 220, 220)";
@@ -84,13 +83,20 @@ function draw() {
   // ---- //
 
   for (let i = 0; i < BOID_COUNT; i++) {
-    const neighborCandidates = findCandidates(CLOSEST_NEIGHBORS, BOIDS)
-    const closestNeighbors = BOIDS[i].findKClosestNeighbors(CLOSEST_NEIGHBORS,neighborCandidates)
-    BOIDS[i].findAverageLocalRotation(closestNeighbors)
-    BOIDS[i].updateVelocity(closestNeighbors)
-    BOIDS[i].findSteerTowardsFriends(closestNeighbors)
-    BOIDS[i].updatePosition()
-    BOIDS[i].draw();
+    const boid = BOIDS[i]
+    const chunk_id = findChunkId(boid.position.x, boid.position.y)
+
+    // find candidates (all boids with ids in CHUNKS[chunk_id])
+
+    const candidateNeighbors = findCandidates(CLOSEST_NEIGHBORS, CHUNKS, chunk_id)
+    const closestNeighbors = boid.findKClosestNeighbors(candidateNeighbors.length - 1,candidateNeighbors)
+    boid.findAverageLocalRotation(closestNeighbors)
+    boid.updateVelocity(closestNeighbors)
+    boid.findSteerTowardsFriends(closestNeighbors)
+    boid.updatePosition()
+
+    // update CHUNKS
+    boid.draw();
   }
 
   // ---- claude chunk for fps counter ---- //
@@ -114,5 +120,6 @@ function draw() {
 
 // ---- from claude ---- //
 setup();
+const keys = Object.keys(CHUNKS)
 requestAnimationFrame(draw);
 // ---- //

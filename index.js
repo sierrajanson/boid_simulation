@@ -12,7 +12,7 @@
  * then parallelize code
  */
 
-const BOID_COUNT = 3000
+const BOID_COUNT = 2000
 const CLOSEST_NEIGHBORS = 15
 const BOIDS = []
 const CHUNKS = {}
@@ -70,7 +70,7 @@ function setup() {
     const boid = new Boid(i, pos, rotation, velocity, actualVelocity)
     const chunk_id = findChunkId(randomX, randomY)
 
-    CHUNKS[chunk_id].push(boid)
+    CHUNKS[chunk_id].push(boid.id)
     BOIDS.push(boid);
   }
 
@@ -85,18 +85,21 @@ function draw() {
   for (let i = 0; i < BOID_COUNT; i++) {
     const boid = BOIDS[i]
     const chunk_id = findChunkId(boid.position.x, boid.position.y)
-
-    // find candidates (all boids with ids in CHUNKS[chunk_id])
-
-    const candidateNeighbors = findCandidates(CLOSEST_NEIGHBORS, CHUNKS, chunk_id)
-    const closestNeighbors = boid.findKClosestNeighbors(candidateNeighbors.length - 1,candidateNeighbors)
+    const candidateNeighbors = findCandidates(CLOSEST_NEIGHBORS, CHUNKS, BOIDS, chunk_id)
+    const closestNeighbors = boid.findKClosestNeighbors((candidateNeighbors.length - 1) % CLOSEST_NEIGHBORS,candidateNeighbors)
     boid.findAverageLocalRotation(closestNeighbors)
     boid.updateVelocity(closestNeighbors)
     boid.findSteerTowardsFriends(closestNeighbors)
     boid.updatePosition()
 
-    // update CHUNKS
     boid.draw();
+
+    // update CHUNKS
+    const new_chunk_id = findChunkId(boid.position.x, boid.position.y)
+    if (new_chunk_id !== chunk_id) {
+      CHUNKS[new_chunk_id].push(boid.id)
+      CHUNKS[chunk_id] = CHUNKS[chunk_id].filter(item => item !== boid.id);
+    }
   }
 
   // ---- claude chunk for fps counter ---- //
